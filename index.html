@@ -1,0 +1,1431 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>115年歲末團聚排桌 V3.3 (匯出入版)</title>
+    <style>
+      :root {
+        --primary: #5d4037;
+        --accent: #ffab00;
+        --bg: #f5f5f5;
+        --sel-bg: #8d6e63;
+        --sel-txt: #fff;
+        /* 群組顏色 */
+        --c1: #e3f2fd;
+        --b1: #2196f3;
+        --t1: #0d47a1;
+        --c2: #f3e5f5;
+        --b2: #9c27b0;
+        --t2: #4a148c;
+        --c3: #e8f5e9;
+        --b3: #4caf50;
+        --t3: #1b5e20;
+        --c4: #fff3e0;
+        --b4: #ff9800;
+        --t4: #e65100;
+        --c5: #ffebee;
+        --b5: #f44336;
+        --t5: #b71c1c;
+      }
+      body {
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: var(--bg);
+        padding-bottom: 160px; /* 預留底部操作區空間 */
+      }
+
+      /* Header */
+      header {
+        background: var(--primary);
+        color: white;
+        padding: 10px 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      }
+      .header-title {
+        font-weight: bold;
+        font-size: 1.1rem;
+      }
+      .tool-group {
+        display: flex;
+        gap: 8px;
+      }
+      .tool-btn {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .tool-btn:hover {
+        background: rgba(255, 255, 255, 0.3);
+      }
+
+      /* Sections */
+      .sec-bar {
+        background: #fff;
+        padding: 8px 15px;
+        border-bottom: 1px solid #ddd;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.95rem;
+        color: #444;
+      }
+
+      /* Roster */
+      .roster-area {
+        padding: 10px;
+        background: #fff;
+        max-height: 20vh;
+        overflow-y: auto;
+        border-bottom: 1px solid #ccc;
+      }
+      .chip-box {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        padding: 6px 10px;
+        background: #fff;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        user-select: none;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        transition: all 0.15s;
+      }
+      .chip.selected {
+        background: var(--sel-bg) !important;
+        color: var(--sel-txt) !important;
+        border-color: var(--sel-bg) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+      .icon-trans {
+        font-size: 0.8em;
+        opacity: 0.8;
+      }
+
+      /* Tables */
+      .tables-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 12px;
+        padding: 12px;
+      }
+      .table-card {
+        background: white;
+        border-radius: 8px;
+        padding: 10px;
+        border-top: 4px solid var(--primary);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      }
+      .t-head {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 5px;
+      }
+      .t-title {
+        font-weight: bold;
+        color: #333;
+      }
+      .btn-clear-t {
+        font-size: 0.8rem;
+        color: #d32f2f;
+        cursor: pointer;
+        text-decoration: underline;
+        border: none;
+        background: none;
+      }
+      .t-seats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        min-height: 45px;
+      }
+
+      /* Footer */
+      .footer-panel {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.1);
+        z-index: 200;
+        display: flex;
+        flex-direction: column;
+      }
+      .status-bar {
+        padding: 6px 12px;
+        background: #f9f9f9;
+        font-size: 0.9rem;
+        color: var(--primary);
+        border-top: 1px solid #eee;
+        text-align: center;
+      }
+      .btn-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        padding: 10px;
+      }
+      .btn {
+        padding: 12px 5px;
+        border: none;
+        border-radius: 5px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        font-weight: bold;
+      }
+      .btn-main {
+        background: var(--primary);
+        color: white;
+        grid-column: span 2;
+      }
+      .btn-main:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+      .btn-move-back {
+        background: #ff7043;
+        color: white;
+        grid-column: span 2;
+      }
+      .btn-sec {
+        background: #eee;
+        color: #333;
+      }
+      .btn-grp {
+        background: #fff3e0;
+        color: #e65100;
+        border: 1px solid #ffcc80;
+      }
+
+      /* Modal */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        align-items: center;
+        justify-content: center;
+      }
+      .modal-box {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        width: 90%;
+        max-width: 350px;
+      }
+      .t-select-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 15px;
+      }
+      .t-btn {
+        padding: 15px;
+        border: 1px solid #ddd;
+        background: #fff;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .t-btn:disabled {
+        opacity: 0.5;
+        background: #fce4ec;
+        color: #c62828;
+      }
+      .t-btn:not(:disabled) {
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-color: #a5d6a7;
+      }
+
+      /* Print Mode */
+      @media print {
+        header,
+        .sec-bar,
+        .roster-area,
+        .footer-panel,
+        .btn-clear-t {
+          display: none !important;
+        }
+        body {
+          background: white;
+          padding: 0;
+        }
+        .tables-grid {
+          display: block;
+          padding: 0;
+        }
+        .table-card {
+          border: 1px solid #000;
+          margin-bottom: 15px;
+          break-inside: avoid;
+          box-shadow: none;
+        }
+        .chip {
+          border: none;
+          padding: 0;
+          margin-right: 12px;
+          font-size: 11pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-title">排桌 V3.3</div>
+      <div class="tool-group">
+        <button class="tool-btn" onclick="exportCSV()">📥 匯出設定</button>
+        <button
+          class="tool-btn"
+          onclick="document.getElementById('csvIn').click()"
+        >
+          📂 讀取 CSV
+        </button>
+        <input
+          type="file"
+          id="csvIn"
+          accept=".csv, .txt"
+          style="display: none"
+          onchange="handleFile(this)"
+        />
+        <button class="tool-btn" onclick="window.print()">🖨️ 列印</button>
+      </div>
+    </header>
+
+    <div class="sec-bar">
+      <span>待安排 (<span id="cnt-roster">0</span>)</span>
+      <input
+        type="text"
+        id="search"
+        placeholder="搜尋..."
+        style="padding: 4px; width: 100px; border: 1px solid #ccc"
+        oninput="render()"
+      />
+    </div>
+    <div class="roster-area">
+      <div id="roster-list" class="chip-box"></div>
+    </div>
+
+    <div class="sec-bar">
+      <span
+        >座位表 (<span id="cnt-seated">0</span>/<span id="cnt-total">0</span
+        >)</span
+      >
+      <button
+        onclick="resetAll()"
+        style="color: red; border: none; background: none; cursor: pointer"
+      >
+        ⚠️ 重置
+      </button>
+    </div>
+    <div id="tables-list" class="tables-grid"></div>
+
+    <div class="footer-panel">
+      <div class="status-bar">
+        選取: <b id="sel-count">0</b> 人
+        <span id="grp-info" style="font-size: 0.85rem; color: #666"></span>
+      </div>
+      <div class="btn-grid">
+        <button class="btn btn-grp" onclick="manualGroup()">編組</button>
+        <button class="btn btn-grp" onclick="ungroup()">解散</button>
+        <button class="btn btn-sec" onclick="clearSel()">取消</button>
+        <button
+          class="btn btn-move-back"
+          id="btn-back"
+          onclick="moveToRoster()"
+          disabled
+        >
+          移回待安排
+        </button>
+        <button
+          class="btn btn-main"
+          id="btn-assign"
+          onclick="openModal()"
+          disabled
+        >
+          入座
+        </button>
+      </div>
+    </div>
+
+    <div id="modal" class="modal-overlay">
+      <div class="modal-box">
+        <h3>選擇桌號</h3>
+        <div id="modal-grid" class="t-select-grid"></div>
+        <button
+          onclick="closeModal()"
+          style="
+            width: 100%;
+            margin-top: 15px;
+            padding: 10px;
+            background: #eee;
+            border: none;
+          "
+        >
+          取消
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // 預設資料
+      const defaultData = [
+        {
+          id: "1",
+          name: "淨機法師",
+          original_name: "釋淨機",
+          transport: "bus",
+          group: null,
+          tableId: 1,
+          icon: "🚌",
+        },
+        {
+          id: "64",
+          name: "常和法師",
+          original_name: "常和法師",
+          transport: "car",
+          group: "car_C",
+          tableId: 1,
+          icon: "🚗C",
+        },
+        {
+          id: "2",
+          name: "淨耕(廖耕億)",
+          original_name: "廖耕億",
+          transport: "bus",
+          group: null,
+          tableId: 1,
+          icon: "🚌",
+        },
+        {
+          id: "3",
+          name: "淨光(陳伊晶)",
+          original_name: "陳伊晶",
+          transport: "bus",
+          group: null,
+          tableId: 1,
+          icon: "🚌",
+        },
+        {
+          id: "4",
+          name: "淨元(劉繼元)",
+          original_name: "劉繼元",
+          transport: "bus",
+          group: null,
+          tableId: 1,
+          icon: "🚌",
+        },
+        {
+          id: "5",
+          name: "淨心(黃美玲)",
+          original_name: "黃美玲",
+          transport: "bus",
+          group: null,
+          tableId: 1,
+          icon: "🚌",
+        },
+        {
+          id: "6",
+          name: "淨諦(鄭麗雪)",
+          original_name: "鄭麗雪",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "7",
+          name: "名淨(邱桂菊)",
+          original_name: "邱桂菊",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "8",
+          name: "和淨(林秀白)",
+          original_name: "林秀白",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "9",
+          name: "樂淨(賴秀滿)",
+          original_name: "賴秀滿",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "10",
+          name: "寶淨(賴秀鳳)",
+          original_name: "賴秀鳳",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "11",
+          name: "蓮淨(林彩杏)",
+          original_name: "林彩杏",
+          transport: "bus",
+          group: null,
+          tableId: 1,
+          icon: "🚌",
+        },
+        {
+          id: "12",
+          name: "淨慈(林育伶)",
+          original_name: "林育伶",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "13",
+          name: "淨香(鄭麗香)",
+          original_name: "鄭麗香",
+          transport: "bus",
+          group: null,
+          tableId: 6,
+          icon: "🚌",
+        },
+        {
+          id: "14",
+          name: "迴淨(張櫻燾)",
+          original_name: "張櫻燾",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "15",
+          name: "淨誠(古顯忠)",
+          original_name: "古顯忠",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "16",
+          name: "悅淨(蔡月昭)",
+          original_name: "蔡月昭",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "17",
+          name: "寶淨(鄭現)",
+          original_name: "鄭現",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "18",
+          name: "淨雲(陳錦雲)",
+          original_name: "陳錦雲",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "19",
+          name: "壽淨(葉玉霞)",
+          original_name: "葉玉霞",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "20",
+          name: "開淨(林茹櫻)",
+          original_name: "林茹櫻",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "21",
+          name: "佛簞(姚碧雲)",
+          original_name: "姚碧雲",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "22",
+          name: "寂淨(林行獻)",
+          original_name: "林行獻",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "23",
+          name: "佛筎(張宋阡)",
+          original_name: "張宋阡",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "24",
+          name: "郭蚋彪",
+          original_name: "郭蚋彪",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "25",
+          name: "周美娜",
+          original_name: "周美娜",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "26",
+          name: "佛籃(劉碧惠)",
+          original_name: "劉碧惠",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "27",
+          name: "淨寶(鄭美燕)",
+          original_name: "鄭美燕",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "28",
+          name: "盧淑柔",
+          original_name: "盧淑柔",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "29",
+          name: "石花壇",
+          original_name: "石花壇",
+          transport: "bus",
+          group: null,
+          tableId: 5,
+          icon: "🚌",
+        },
+        {
+          id: "30",
+          name: "賴振賢",
+          original_name: "賴振賢",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "31",
+          name: "張慶筆",
+          original_name: "張慶筆",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "32",
+          name: "佛等(陳品姜)",
+          original_name: "陳品姜",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "33",
+          name: "佛箴(蕭素花)",
+          original_name: "蕭素花",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "34",
+          name: "江長川",
+          original_name: "江長川",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "35",
+          name: "佛筎(何紫涵)",
+          original_name: "何紫涵",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "36",
+          name: "黃淙賢",
+          original_name: "黃淙賢",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "37",
+          name: "佛箔(朱仙鳳)",
+          original_name: "朱仙鳳",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "38",
+          name: "佛筵(李碧雲)",
+          original_name: "李碧雲",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "39",
+          name: "淨易(簡麗真)",
+          original_name: "簡麗真",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "40",
+          name: "樂淨(周宜蓁)",
+          original_name: "周宜蓁",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "41",
+          name: "品淨(鄭秀圓)",
+          original_name: "鄭秀圓",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "42",
+          name: "佛第(張菜勤)",
+          original_name: "張菜勤",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "43",
+          name: "張運登",
+          original_name: "張運登",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "44",
+          name: "羅士祥",
+          original_name: "羅士祥",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "45",
+          name: "林登興",
+          original_name: "林登興",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "46",
+          name: "吳秀霞",
+          original_name: "吳秀霞",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "47",
+          name: "宗節(張金源)",
+          original_name: "張金源",
+          transport: "bus",
+          group: null,
+          tableId: 4,
+          icon: "🚌",
+        },
+        {
+          id: "48",
+          name: "佛答(蔣美華)",
+          original_name: "蔣美華",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "49",
+          name: "廖林碧年",
+          original_name: "廖林碧年",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "50",
+          name: "曾桂輝",
+          original_name: "曾桂輝",
+          transport: "bus",
+          group: null,
+          tableId: 5,
+          icon: "🚌",
+        },
+        {
+          id: "51",
+          name: "知淨(江秀瓊)",
+          original_name: "江秀瓊",
+          transport: "bus",
+          group: null,
+          tableId: 3,
+          icon: "🚌",
+        },
+        {
+          id: "52",
+          name: "劉秀燕",
+          original_name: "劉秀燕",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "53",
+          name: "陳美蓉",
+          original_name: "陳美蓉",
+          transport: "bus",
+          group: null,
+          tableId: 5,
+          icon: "🚌",
+        },
+        {
+          id: "54",
+          name: "賴切",
+          original_name: "賴切",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "55",
+          name: "郭美蘭",
+          original_name: "郭美蘭",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "56",
+          name: "陳慧慈",
+          original_name: "陳慧慈",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "57",
+          name: "佛竺(梁素枝)",
+          original_name: "梁素枝",
+          transport: "bus",
+          group: null,
+          tableId: 2,
+          icon: "🚌",
+        },
+        {
+          id: "58",
+          name: "陳美玲",
+          original_name: "陳美玲",
+          transport: "bus",
+          group: null,
+          tableId: 5,
+          icon: "🚌",
+        },
+        {
+          id: "59",
+          name: "張素蘭",
+          original_name: "張素蘭",
+          transport: "bus",
+          group: null,
+          tableId: 7,
+          icon: "🚌",
+        },
+        {
+          id: "60",
+          name: "蔡清蘭",
+          original_name: "蔡清蘭",
+          transport: "bus",
+          group: null,
+          tableId: 1,
+          icon: "🚌",
+        },
+        {
+          id: "61",
+          name: "陳素荷",
+          original_name: "陳素荷",
+          transport: "bus",
+          group: null,
+          tableId: 8,
+          icon: "🚌",
+        },
+        {
+          id: "62",
+          name: "佛筠(程張緞)",
+          original_name: "程張緞",
+          transport: "car",
+          group: "car_C",
+          tableId: 1,
+          icon: "🚗C",
+        },
+        {
+          id: "63",
+          name: "宗筆(程合平)",
+          original_name: "程合平",
+          transport: "car",
+          group: "car_C",
+          tableId: 1,
+          icon: "🚗C",
+        },
+        {
+          id: "65",
+          name: "洪惠卿",
+          original_name: "洪惠卿",
+          transport: "car",
+          group: "car_C",
+          tableId: 7,
+          icon: "🚗C",
+        },
+        {
+          id: "66",
+          name: "張銘德",
+          original_name: "張銘德",
+          transport: "self",
+          group: null,
+          tableId: 5,
+          icon: "🚗",
+        },
+        {
+          id: "67",
+          name: "宗筏(王俊傑)",
+          original_name: "王俊傑",
+          transport: "self",
+          group: null,
+          tableId: 5,
+          icon: "🚗",
+        },
+        {
+          id: "68",
+          name: "廖子萱",
+          original_name: "廖子萱",
+          transport: "car",
+          group: "car_D",
+          tableId: 6,
+          icon: "🚗D",
+        },
+        {
+          id: "69",
+          name: "林煥程",
+          original_name: "林煥程",
+          transport: "car",
+          group: "car_D",
+          tableId: 6,
+          icon: "🚗D",
+        },
+        {
+          id: "70",
+          name: "林宥妡",
+          original_name: "林宥妡",
+          transport: "car",
+          group: "car_D",
+          tableId: 6,
+          icon: "🚗D",
+        },
+        {
+          id: "71",
+          name: "廖子嘉",
+          original_name: "廖子嘉",
+          transport: "car",
+          group: "car_D",
+          tableId: 6,
+          icon: "🚗D",
+        },
+        {
+          id: "72",
+          name: "韓家豪",
+          original_name: "韓家豪",
+          transport: "car",
+          group: "car_D",
+          tableId: 6,
+          icon: "🚗D",
+        },
+        {
+          id: "73",
+          name: "廖子豪",
+          original_name: "廖子豪",
+          transport: "car",
+          group: "car_D",
+          tableId: 6,
+          icon: "🚗D",
+        },
+        {
+          id: "74",
+          name: "宗範(申榮基)",
+          original_name: "申榮基",
+          transport: "car",
+          group: "car_E",
+          tableId: 5,
+          icon: "🚗E",
+        },
+        {
+          id: "75",
+          name: "佛簽(張秀麗)",
+          original_name: "張秀麗",
+          transport: "car",
+          group: "car_E",
+          tableId: 5,
+          icon: "🚗E",
+        },
+        {
+          id: "76",
+          name: "佛箕(王素娟)",
+          original_name: "王素娟",
+          transport: "car",
+          group: "car_E",
+          tableId: 5,
+          icon: "🚗E",
+        },
+        {
+          id: "77",
+          name: "佛箬(莊惠淳)",
+          original_name: "莊惠淳",
+          transport: "car",
+          group: "car_E",
+          tableId: 5,
+          icon: "🚗E",
+        },
+      ];
+
+      let people = [];
+      let selectedIds = new Set();
+      const TABLE_COUNT = 8;
+      const CAPACITY = 10;
+
+      // 群組顏色
+      const groupColors = [
+        { b: "#e3f2fd", br: "#2196f3", t: "#0d47a1" },
+        { b: "#f3e5f5", br: "#9c27b0", t: "#4a148c" },
+        { b: "#e8f5e9", br: "#4caf50", t: "#1b5e20" },
+        { b: "#fff3e0", br: "#ff9800", t: "#e65100" },
+        { b: "#ffebee", br: "#f44336", t: "#b71c1c" },
+      ];
+
+      function init() {
+        const saved = localStorage.getItem("seatingV33");
+        if (saved) {
+          people = JSON.parse(saved);
+        } else {
+          people = JSON.parse(JSON.stringify(defaultData));
+        }
+        render();
+      }
+
+      function render() {
+        renderRoster();
+        renderTables();
+        updateFooter();
+        localStorage.setItem("seatingV33", JSON.stringify(people));
+      }
+
+      function getGroupStyle(gid) {
+        if (!gid) return "";
+        let hash = 0;
+        for (let i = 0; i < gid.length; i++)
+          hash = gid.charCodeAt(i) + ((hash << 5) - hash);
+        const c = groupColors[Math.abs(hash) % groupColors.length];
+        return `background:${c.b}; border-color:${c.br}; color:${c.t}; border-width:2px; font-weight:500;`;
+      }
+
+      // --- 核心渲染 ---
+      function renderRoster() {
+        const box = document.getElementById("roster-list");
+        const filter = document.getElementById("search").value.trim();
+        const list = people.filter((p) => p.tableId === null);
+
+        box.innerHTML = "";
+        document.getElementById("cnt-roster").innerText = list.length;
+        document.getElementById("cnt-total").innerText = people.length;
+
+        list.forEach((p) => {
+          if (filter && !p.name.includes(filter)) return;
+          box.appendChild(createChip(p));
+        });
+      }
+
+      function renderTables() {
+        const grid = document.getElementById("tables-list");
+        grid.innerHTML = "";
+        let seatedCount = 0;
+
+        for (let i = 1; i <= TABLE_COUNT; i++) {
+          const seated = people.filter((p) => p.tableId === i);
+          seatedCount += seated.length;
+
+          const div = document.createElement("div");
+          div.className = "table-card";
+          div.innerHTML = `
+                <div class="t-head">
+                    <span class="t-title">第 ${i} 桌 (${seated.length}/${CAPACITY})</span>
+                    <button class="btn-clear-t" onclick="clearTable(${i})">清空此桌</button>
+                </div>
+                <div class="t-seats" id="t-seats-${i}"></div>
+            `;
+          const seatBox = div.querySelector(`#t-seats-${i}`);
+          seated.forEach((p) => seatBox.appendChild(createChip(p)));
+          grid.appendChild(div);
+        }
+        document.getElementById("cnt-seated").innerText = seatedCount;
+      }
+
+      function createChip(p) {
+        const div = document.createElement("div");
+        const isSel = selectedIds.has(p.id);
+        const grpStyle = p.group ? getGroupStyle(p.group) : "";
+
+        div.className = `chip ${isSel ? "selected" : ""}`;
+        if (!isSel) div.style.cssText = grpStyle;
+
+        div.innerHTML = `<span class="icon-trans">${p.icon}</span> ${p.name}`;
+        div.onclick = () => toggleSelect(p);
+        return div;
+      }
+
+      function toggleSelect(p) {
+        let targets = [p.id];
+        if (p.group)
+          targets = people.filter((x) => x.group === p.group).map((x) => x.id);
+        const isAdd = !selectedIds.has(p.id);
+        targets.forEach((id) => {
+          if (isAdd) selectedIds.add(id);
+          else selectedIds.delete(id);
+        });
+        render();
+      }
+
+      function clearSel() {
+        selectedIds.clear();
+        render();
+      }
+
+      function updateFooter() {
+        const count = selectedIds.size;
+        document.getElementById("sel-count").innerText = count;
+        document.getElementById("btn-assign").disabled = count === 0;
+        document.getElementById("btn-back").disabled = count === 0;
+        const grps = new Set();
+        selectedIds.forEach((id) => {
+          const p = people.find((x) => x.id === id);
+          if (p?.group) grps.add(p.group);
+        });
+        document.getElementById("grp-info").innerText =
+          grps.size > 0 ? `(含 ${grps.size} 組)` : "";
+      }
+
+      // --- 操作 ---
+      function moveToRoster() {
+        selectedIds.forEach((id) => {
+          const p = people.find((x) => x.id === id);
+          if (p) p.tableId = null;
+        });
+        selectedIds.clear();
+        render();
+      }
+      function manualGroup() {
+        if (selectedIds.size < 2) return alert("請至少選取2人");
+        const newG = "g_" + Date.now();
+        selectedIds.forEach((id) => {
+          const p = people.find((x) => x.id === id);
+          if (p) {
+            p.group = newG;
+            if (p.icon === "🚗" || p.icon === "🚌") p.icon = "🔗";
+          }
+        });
+        selectedIds.clear();
+        render();
+      }
+      function ungroup() {
+        selectedIds.forEach((id) => {
+          const p = people.find((x) => x.id === id);
+          if (p) p.group = null;
+        });
+        selectedIds.clear();
+        render();
+      }
+      function clearTable(tid) {
+        if (!confirm(`確定清空第 ${tid} 桌?`)) return;
+        people.forEach((p) => {
+          if (p.tableId === tid) p.tableId = null;
+        });
+        render();
+      }
+      function resetAll() {
+        if (confirm("確定重置?")) {
+          localStorage.removeItem("seatingV33");
+          init();
+        }
+      }
+
+      // --- Modal ---
+      function openModal() {
+        const modal = document.getElementById("modal");
+        const grid = document.getElementById("modal-grid");
+        grid.innerHTML = "";
+        modal.style.display = "flex";
+        for (let i = 1; i <= TABLE_COUNT; i++) {
+          const seated = people.filter((p) => p.tableId === i).length;
+          const remain = CAPACITY - seated;
+          const needed = selectedIds.size;
+          const isFull = remain < needed;
+          const btn = document.createElement("button");
+          btn.className = "t-btn";
+          btn.disabled = remain === 0;
+          btn.innerHTML = `<b>第 ${i} 桌</b><br><small>${remain === 0 ? "已滿" : isFull ? `空間不足 (${remain})` : `剩 ${remain} 位`}</small>`;
+          if (remain > 0)
+            btn.onclick = () => {
+              if (isFull && !confirm("空間不足，確定加入?")) return;
+              assignTo(i);
+              closeModal();
+            };
+          grid.appendChild(btn);
+        }
+      }
+      function closeModal() {
+        document.getElementById("modal").style.display = "none";
+      }
+      function assignTo(tid) {
+        selectedIds.forEach((id) => {
+          const p = people.find((x) => x.id === id);
+          if (p) p.tableId = tid;
+        });
+        selectedIds.clear();
+        render();
+      }
+
+      // --- 匯出 CSV (新功能) ---
+      function exportCSV() {
+        // BOM for Excel Chinese support
+        let csvContent = "\uFEFF號碼,姓名,原始姓名,交通,編組,桌號,圖示\n";
+        people.forEach((p) => {
+          const row = [
+            p.id,
+            p.name,
+            p.original_name || "",
+            p.transport,
+            p.group || "",
+            p.tableId || "",
+            p.icon,
+          ];
+          // Escape commas
+          const escRow = row
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+            .join(",");
+          csvContent += escRow + "\n";
+        });
+
+        const blob = new Blob([csvContent], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.setAttribute("href", url);
+        link.setAttribute(
+          "download",
+          `排桌備份_${new Date().toISOString().slice(0, 10)}.csv`,
+        );
+        link.style.visibility = "hidden";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      // --- 讀取 CSV (增強版) ---
+      function handleFile(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const rows = e.target.result
+            .split("\n")
+            .map((r) => r.trim())
+            .filter((r) => r);
+          if (rows.length < 2) return;
+
+          // 偵測是否為備份檔 (檢查Header)
+          const header = rows[0];
+          const isBackup =
+            header.includes("原始姓名") || header.includes("original_name");
+
+          const newP = [];
+          const start = 1; // Skip header
+
+          for (let i = start; i < rows.length; i++) {
+            // CSV Splitter (handling quotes is hard, using simple split for now assuming no commas in data)
+            // Better regex split for quoted CSV
+            const cols = rows[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
+            if (!cols || cols.length < 2) continue;
+
+            // Clean quotes
+            const clean = (s) => (s ? s.replace(/^"|"$/g, "").trim() : "");
+
+            if (isBackup) {
+              // Load Backup: id, name, original, transport, group, table, icon
+              newP.push({
+                id: clean(cols[0]),
+                name: clean(cols[1]),
+                original_name: clean(cols[2]),
+                transport: clean(cols[3]),
+                group: clean(cols[4]) || null,
+                tableId: clean(cols[5]) ? parseInt(clean(cols[5])) : null,
+                icon: clean(cols[6]),
+              });
+            } else {
+              // Load Raw: 號碼, 姓名, 法名, 電話, 交通, 編組, 桌號
+              // Index:    0    1     2     3     4     5     6
+              const rawName = clean(cols[1]);
+              const dharma = clean(cols[2]);
+              const traffic = clean(cols[4]);
+              const table = clean(cols[6]);
+
+              // Name logic
+              let disName = rawName;
+              if (rawName.startsWith("釋"))
+                disName = rawName.substring(1) + "法師";
+              else if (dharma) disName = `${dharma}(${rawName})`;
+
+              // Group/Traffic logic
+              let icon = "🚗";
+              let type = "self";
+              let grp = null;
+              if (traffic === "車") {
+                icon = "🚌";
+                type = "bus";
+              } else if (traffic && traffic.length <= 2) {
+                icon = "🚗" + traffic;
+                grp = "car_" + traffic;
+                type = "car";
+              }
+
+              newP.push({
+                id: "imp_" + Math.random().toString(36).substr(2, 5),
+                name: disName,
+                original_name: rawName,
+                transport: type,
+                group: grp,
+                tableId: table ? parseInt(table) : null,
+                icon: icon,
+              });
+            }
+          }
+
+          // Sort
+          if (!isBackup)
+            newP.sort((a, b) => (a.name.includes("法師") ? -1 : 1));
+
+          if (confirm(`讀取 ${newP.length} 筆資料，確認匯入？`)) {
+            people = newP;
+            render();
+          }
+        };
+        reader.readAsText(file);
+        input.value = ""; // Reset
+      }
+
+      init();
+    </script>
+  </body>
+</html>
