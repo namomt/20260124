@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>115年歲末團聚排桌 V3.3 (匯出入版)</title>
+    <title>115年歲末團聚排桌 V3.4 (多色版)</title>
     <style>
       :root {
         --primary: #5d4037;
@@ -11,22 +11,6 @@
         --bg: #f5f5f5;
         --sel-bg: #8d6e63;
         --sel-txt: #fff;
-        /* 群組顏色 */
-        --c1: #e3f2fd;
-        --b1: #2196f3;
-        --t1: #0d47a1;
-        --c2: #f3e5f5;
-        --b2: #9c27b0;
-        --t2: #4a148c;
-        --c3: #e8f5e9;
-        --b3: #4caf50;
-        --t3: #1b5e20;
-        --c4: #fff3e0;
-        --b4: #ff9800;
-        --t4: #e65100;
-        --c5: #ffebee;
-        --b5: #f44336;
-        --t5: #b71c1c;
       }
       body {
         font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -298,7 +282,7 @@
   </head>
   <body>
     <header>
-      <div class="header-title">排桌 V3.3</div>
+      <div class="header-title">排桌 V3.4 (多色)</div>
       <div class="tool-group">
         <button class="tool-btn" onclick="exportCSV()">📥 匯出設定</button>
         <button
@@ -1096,17 +1080,24 @@
       const TABLE_COUNT = 8;
       const CAPACITY = 10;
 
-      // 群組顏色
+      // --- 擴充的 12 色群組 ---
       const groupColors = [
-        { b: "#e3f2fd", br: "#2196f3", t: "#0d47a1" },
-        { b: "#f3e5f5", br: "#9c27b0", t: "#4a148c" },
-        { b: "#e8f5e9", br: "#4caf50", t: "#1b5e20" },
-        { b: "#fff3e0", br: "#ff9800", t: "#e65100" },
-        { b: "#ffebee", br: "#f44336", t: "#b71c1c" },
+        { b: "#e3f2fd", br: "#2196f3", t: "#0d47a1" }, // 藍
+        { b: "#f3e5f5", br: "#9c27b0", t: "#4a148c" }, // 紫
+        { b: "#e8f5e9", br: "#4caf50", t: "#1b5e20" }, // 綠
+        { b: "#fff3e0", br: "#ff9800", t: "#e65100" }, // 橘
+        { b: "#ffebee", br: "#f44336", t: "#b71c1c" }, // 紅
+        { b: "#e0f7fa", br: "#00bcd4", t: "#006064" }, // 青
+        { b: "#fce4ec", br: "#e91e63", t: "#880e4f" }, // 粉紅
+        { b: "#e0f2f1", br: "#009688", t: "#004d40" }, // 藍綠 (Teal)
+        { b: "#f9fbe7", br: "#cddc39", t: "#827717" }, // 萊姆
+        { b: "#ede7f6", br: "#673ab7", t: "#311b92" }, // 深紫
+        { b: "#fff8e1", br: "#ffc107", t: "#ff6f00" }, // 琥珀
+        { b: "#efebe9", br: "#8d6e63", t: "#3e2723" }, // 棕
       ];
 
       function init() {
-        const saved = localStorage.getItem("seatingV33");
+        const saved = localStorage.getItem("seatingV34");
         if (saved) {
           people = JSON.parse(saved);
         } else {
@@ -1119,7 +1110,7 @@
         renderRoster();
         renderTables();
         updateFooter();
-        localStorage.setItem("seatingV33", JSON.stringify(people));
+        localStorage.setItem("seatingV34", JSON.stringify(people));
       }
 
       function getGroupStyle(gid) {
@@ -1255,7 +1246,7 @@
       }
       function resetAll() {
         if (confirm("確定重置?")) {
-          localStorage.removeItem("seatingV33");
+          localStorage.removeItem("seatingV34");
           init();
         }
       }
@@ -1296,9 +1287,8 @@
         render();
       }
 
-      // --- 匯出 CSV (新功能) ---
+      // --- 匯出 CSV ---
       function exportCSV() {
-        // BOM for Excel Chinese support
         let csvContent = "\uFEFF號碼,姓名,原始姓名,交通,編組,桌號,圖示\n";
         people.forEach((p) => {
           const row = [
@@ -1310,7 +1300,6 @@
             p.tableId || "",
             p.icon,
           ];
-          // Escape commas
           const escRow = row
             .map((v) => `"${String(v).replace(/"/g, '""')}"`)
             .join(",");
@@ -1333,7 +1322,7 @@
         document.body.removeChild(link);
       }
 
-      // --- 讀取 CSV (增強版) ---
+      // --- 讀取 CSV ---
       function handleFile(input) {
         const file = input.files[0];
         if (!file) return;
@@ -1345,25 +1334,17 @@
             .filter((r) => r);
           if (rows.length < 2) return;
 
-          // 偵測是否為備份檔 (檢查Header)
           const header = rows[0];
           const isBackup =
             header.includes("原始姓名") || header.includes("original_name");
-
           const newP = [];
-          const start = 1; // Skip header
 
-          for (let i = start; i < rows.length; i++) {
-            // CSV Splitter (handling quotes is hard, using simple split for now assuming no commas in data)
-            // Better regex split for quoted CSV
+          for (let i = 1; i < rows.length; i++) {
             const cols = rows[i].match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g);
             if (!cols || cols.length < 2) continue;
-
-            // Clean quotes
             const clean = (s) => (s ? s.replace(/^"|"$/g, "").trim() : "");
 
             if (isBackup) {
-              // Load Backup: id, name, original, transport, group, table, icon
               newP.push({
                 id: clean(cols[0]),
                 name: clean(cols[1]),
@@ -1374,20 +1355,16 @@
                 icon: clean(cols[6]),
               });
             } else {
-              // Load Raw: 號碼, 姓名, 法名, 電話, 交通, 編組, 桌號
-              // Index:    0    1     2     3     4     5     6
               const rawName = clean(cols[1]);
               const dharma = clean(cols[2]);
               const traffic = clean(cols[4]);
               const table = clean(cols[6]);
 
-              // Name logic
               let disName = rawName;
               if (rawName.startsWith("釋"))
                 disName = rawName.substring(1) + "法師";
               else if (dharma) disName = `${dharma}(${rawName})`;
 
-              // Group/Traffic logic
               let icon = "🚗";
               let type = "self";
               let grp = null;
@@ -1411,8 +1388,6 @@
               });
             }
           }
-
-          // Sort
           if (!isBackup)
             newP.sort((a, b) => (a.name.includes("法師") ? -1 : 1));
 
@@ -1422,7 +1397,7 @@
           }
         };
         reader.readAsText(file);
-        input.value = ""; // Reset
+        input.value = "";
       }
 
       init();
